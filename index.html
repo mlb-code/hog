@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>חוג יזמות ובינה מלאכותית — תוכנית לימודים שנתית | AI Lab</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --bg2:#11182f;
+    --card:#161f3a;
+    --card2:#1b2647;
+    --txt:#eef2ff;
+    --muted:#9fb0d6;
+    --line:#27345c;
+    --accent:#6c8cff;
+    --accent2:#a16bff;
+    --young:#22c55e;     /* 9-11 */
+    --young-bg:rgba(34,197,94,.12);
+    --old:#f59e0b;       /* 12-15 */
+    --old-bg:rgba(245,158,11,.12);
+    --ext:#ec4899;       /* מנחה חיצוני */
+    --ext-bg:rgba(236,72,153,.14);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:"Segoe UI",-apple-system,"Heebo","Assistant",Arial,sans-serif;
+    background:radial-gradient(1200px 700px at 80% -10%,#1a2348 0%,transparent 60%),
+               radial-gradient(900px 600px at 0% 0%,#241a48 0%,transparent 55%),
+               var(--bg);
+    color:var(--txt);line-height:1.65;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+  header.hero{
+    text-align:center;padding:64px 20px 40px;
+  }
+  .badge{
+    display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent2));
+    color:#fff;font-weight:700;font-size:13px;letter-spacing:.5px;
+    padding:6px 16px;border-radius:999px;margin-bottom:18px;
+  }
+  header.hero h1{
+    font-size:clamp(30px,5vw,52px);margin:0 0 12px;line-height:1.15;
+    background:linear-gradient(90deg,#fff,#a9bdff);-webkit-background-clip:text;
+    background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  header.hero p.sub{font-size:clamp(16px,2.5vw,20px);color:var(--muted);margin:0 auto;max-width:760px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:28px}
+  .meta-chip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:150px}
+  .meta-chip b{display:block;font-size:22px;color:var(--accent)}
+  .meta-chip span{font-size:13px;color:var(--muted)}
+
+  section{padding:34px 0}
+  h2.section-title{font-size:clamp(24px,3.5vw,34px);margin:0 0 6px;text-align:center}
+  .section-sub{text-align:center;color:var(--muted);margin:0 auto 30px;max-width:740px}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:8px}
+  .leg{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+       border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .dot.young{background:var(--young)} .dot.old{background:var(--old)} .dot.ext{background:var(--ext)}
+
+  /* overview cards */
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .ocard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+  .ocard h3{margin:0 0 8px;font-size:19px}
+  .ocard.young{border-top:4px solid var(--young)}
+  .ocard.old{border-top:4px solid var(--old)}
+  .ocard.ext{border-top:4px solid var(--ext)}
+  .ocard ul{margin:10px 0 0;padding-inateline-start:18px;padding-inline-start:20px;color:var(--muted);font-size:14.5px}
+  .ocard li{margin-bottom:6px}
+
+  /* units */
+  .unit{margin-top:34px}
+  .unit-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:linear-gradient(90deg,var(--card2),transparent);
+    border-inline-start:5px solid var(--accent);border-radius:12px;padding:14px 18px;margin-bottom:18px}
+  .unit-head .u-num{font-size:13px;color:var(--accent);font-weight:800;letter-spacing:1px}
+  .unit-head h3{margin:0;font-size:22px}
+  .unit-head .u-meta{color:var(--muted);font-size:14px;margin-inline-start:auto}
+
+  /* lesson card */
+  .lesson{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px 22px;margin-bottom:14px;transition:.2s;position:relative;overflow:hidden}
+  .lesson:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .lesson-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:10px}
+  .l-num{flex:0 0 auto;width:46px;height:46px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff}
+  .l-title{margin:0;font-size:18px;flex:1}
+  .l-goal{color:var(--muted);font-size:14px;margin:2px 0 0}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;margin-inline-start:6px;white-space:nowrap}
+  .tag.ext{background:var(--ext-bg);color:#f9a8d4;border:1px solid rgba(236,72,153,.4)}
+  .tag.demo{background:rgba(108,140,255,.15);color:#aebfff;border:1px solid rgba(108,140,255,.4)}
+  .tag.project{background:rgba(34,197,94,.13);color:#86efac;border:1px solid rgba(34,197,94,.4)}
+
+  .tracks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  .track{border-radius:12px;padding:12px 14px;font-size:14px}
+  .track.young{background:var(--young-bg);border:1px solid rgba(34,197,94,.3)}
+  .track.old{background:var(--old-bg);border:1px solid rgba(245,158,11,.3)}
+  .track h5{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:6px}
+  .track.young h5{color:#86efac} .track.old h5{color:#fcd34d}
+  .track p{margin:0;color:var(--txt);opacity:.92}
+  .tools{margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .tools b{color:var(--accent)}
+
+  /* extra ideas */
+  .idea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+  .idea h4{margin:0 0 6px;color:var(--accent2)}
+  .idea p{margin:0;color:var(--muted);font-size:14.5px}
+
+  footer{text-align:center;padding:40px 20px 60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
+  footer a{color:var(--accent);text-decoration:none}
+  .print-note{text-align:center;margin:10px 0 0}
+  @media (max-width:640px){.tracks{grid-template-columns:1fr}}
+  @media print{
+    body{background:#fff;color:#000}
+    .lesson,.ocard,.idea,.meta-chip{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">AI LAB · ai-lab.co.il</span>
+    <h1>חוג יזמות ובינה מלאכותית</h1>
+    <p class="sub">תוכנית לימודים שנתית · 35 מפגשים שבועיים · שני מסלולי גיל נפרדים: בני 9–11 וב­ני 12–15</p>
+    <div class="meta-row">
+      <div class="meta-chip"><b>35</b><span>מפגשים שבועיים</span></div>
+      <div class="meta-chip"><b>2</b><span>קבוצות גיל</span></div>
+      <div class="meta-chip"><b>5</b><span>יחידות לימוד</span></div>
+      <div class="meta-chip"><b>1</b><span>פרויקט גמר + Demo Day</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ===== מקרא ===== -->
+<section>
+  <h2 class="section-title">איך קוראים את התוכנית</h2>
+  <p class="section-sub">כל מפגש מתאים לשתי הקבוצות, אך מפוצל לשני מסלולים: הקטנים (9–11) חוויתי ומשחקי, הגדולים (12–15) מעמיק ופרויקטלי. תגיות מסמנות מפגשי הדגמה, מנחה חיצוני ופרויקט.</p>
+  <div class="legend">
+    <div class="leg"><span class="dot young"></span> מסלול צעירים · 9–11</div>
+    <div class="leg"><span class="dot old"></span> מסלול בוגרים · 12–15</div>
+    <div class="leg"><span class="dot ext"></span> מנחה חיצוני · Midjourney + Kling</div>
+  </div>
+</section>
+
+<!-- ===== סקירה ===== -->
+<section>
+  <h2 class="section-title">הרעיון הגדול</h2>
+  <p class="section-sub">לא ללמד "כלים" — אלא ללמד לחשוב כמו יזם שמשתמש ב-AI ככוח על. הילד מזהה בעיה, חולם פתרון, ומשתמש בבינה מלאכותית כדי לבנות אותו באמת.</p>
+  <div class="grid3">
+    <div class="ocard young">
+      <h3>🟢 מסלול צעירים (9–11)</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin:0">הדגש על חוויה, פליאה ומשחק. בונים על <b>הקורס הבסיסי</b> של AI Lab.</p>
+      <ul>
+        <li>הרבה "וואו" — הדגמות קסם בכל מפגש</li>
+        <li>יצירה: סיפורים, דמויות, תמונות, אנימציה</li>
+        <li>פרויקט קבוצתי קליל — "העסק הראשון שלי"</li>
+        <li>בטיחות ושימוש אחראי בגובה העיניים</li>
+      </ul>
+    </div>
+    <div class="ocard old">
+      <h3>🟠 מסלול בוגרים (12–15)</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin:0">הדגש על עומק, בנייה אמיתית ויזמות. בונים על <b>הקורס המתקדם</b> של AI Lab.</p>
+      <ul>
+        <li>פרומפטינג מתקדם, מחקר, ניתוח</li>
+        <li>בניית מוצר אמיתי (אתר/אפליקציה/בוט) עם כלי No-Code + Cursor</li>
+        <li>תוכנית עסקית, קהל יעד, שיווק ומיתוג</li>
+        <li>פרויקט גמר רציני + מצגת פיץ'</li>
+      </ul>
+    </div>
+    <div class="ocard ext">
+      <h3>🩷 מנחה חיצוני · ויזואל</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin:0">בלוקים ייעודיים ליצירת תמונות, וידאו ואנימציה.</p>
+      <ul>
+        <li><b>Midjourney</b> — יצירת תמונות ודמויות</li>
+        <li><b>Kling</b> — הפיכת תמונות לסרטונים ואנימציות</li>
+        <li>מיתוג ויזואלי לפרויקט של כל ילד</li>
+        <li>טריילר / סרטון פרסומת לפרויקט הגמר</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== מבנה השנה ===== -->
+<section>
+  <h2 class="section-title">מבנה השנה — 5 יחידות</h2>
+
+  <!-- יחידה 1 -->
+  <div class="unit">
+    <div class="unit-head">
+      <div><div class="u-num">יחידה 01</div><h3>🚀 פתיחת הראש — חוויה והכרות</h3></div>
+      <div class="u-meta">מפגשים 1–5</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top">
+        <div class="l-num">1</div>
+        <div><h4 class="l-title">ברוכים הבאים לעתיד <span class="tag demo">הדגמת וואו</span></h4>
+        <p class="l-goal">מפגש פתיחה שמפוצץ את הראש: מה AI כבר יכול לעשות היום.</p></div>
+      </div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>מסע הדגמות מהיר: AI שמצייר, שר, מדבר ומשחק. כל ילד "מבקש" יצירה ראשונה ורואה אותה קמה לחיים. משחק היכרות "מי אני בעולם הטכנולוגי".</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>סקירת מקרי קצה מרשימים (אתר שנבנה ב-10 דקות, סרטון מ-AI, סוכן שמבצע משימות). דיון: מה זה עומד לשנות בעולם? כל אחד כותב "החלום שלי לפרויקט".</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ChatGPT, הדגמות מסך · ללא צורך בחשבונות אישיים</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top">
+        <div class="l-num">2</div>
+        <div><h4 class="l-title">מה זו בכלל בינה מלאכותית? <span class="tag demo">חוויתי</span></h4>
+        <p class="l-goal">להבין בפשטות איך "המוח" של ה-AI עובד — בלי מילים מפחידות.</p></div>
+      </div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>משחק "נחש את המילה הבאה" (כמו שה-AI עובד), ומשחק אימון "כמו שמלמדים כלב". מסבירים דרך דוגמאות מהחיים: יוטיוב, פילטרים, סירי.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>איך מודל שפה לומד מדאטה, מה זה "טוקן", למה הוא לפעמים טועה (הזיות). דיון על הטיות ואמינות מידע. תרגיל: לתפוס את ה-AI בטעות.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ChatGPT · משחקי כיתה</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top">
+        <div class="l-num">3</div>
+        <div><h4 class="l-title">לדבר עם המכונה — אמנות הפרומפט</h4>
+        <p class="l-goal">המיומנות הכי חשובה: לבקש נכון ולקבל תוצאה מעולה.</p></div>
+      </div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>משחק "פרומפט גרוע מול פרומפט מעולה" — רואים את ההבדל על המסך. כל ילד בונה דמות דמיונית עם תיאור מפורט ככל האפשר.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>מבנה פרומפט מקצועי: תפקיד + הקשר + משימה + פורמט. שימוש ב-AI כיועץ, כמורה פרטי וכשותף לחשיבה. תרגול אישי מודרך.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ChatGPT / Claude · <b>בסיס:</b> הקורס הבסיסי AI Lab</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top">
+        <div class="l-num">4</div>
+        <div><h4 class="l-title">קסם ויזואלי ראשון <span class="tag ext">מנחה חיצוני</span></h4>
+        <p class="l-goal">הדגמת הפתיחה של המנחה החיצוני — יוצרים תמונה מדמיון.</p></div>
+      </div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>"מכונת הדמיון": אומרים משפט ורואים תמונה נולדת ב-Midjourney. כל ילד ממציא יצור/עולם משלו והמנחה מייצר אותו לעיני כולם.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>הצצה ליכולות המלאות של Midjourney — סגנונות, קומפוזיציה, עקביות דמות. דיון: איך זה משנה עולמות של עיצוב, פרסום וקולנוע.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Midjourney (הדגמת מנחה) · 🩷 מנחה חיצוני</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top">
+        <div class="l-num">5</div>
+        <div><h4 class="l-title">רעיון שווה זהב — מבוא ליזמות</h4>
+        <p class="l-goal">מה זה יזם? לזהות בעיות בעולם ולחלום פתרונות.</p></div>
+      </div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>משחק "צייד הבעיות": מה מעצבן אתכם בחיים? סיעור מוחות צבעוני, וכל ילד בוחר בעיה אחת שבא לו "לתקן".</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>מהי הזדמנות עסקית, מי הלקוח, מה הכאב שלו. הכרת יזמים צעירים מהעולם. כל אחד מנסח 3 רעיונות וקהל היעד שלהם.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> לוח רעיונות · ChatGPT לסיעור מוחות · <b>בסיס:</b> הקורס המתקדם AI Lab</div>
+    </div>
+  </div>
+
+  <!-- יחידה 2 -->
+  <div class="unit">
+    <div class="unit-head">
+      <div><div class="u-num">יחידה 02</div><h3>🧠 שולטים ב-AI — יסודות וכלים</h3></div>
+      <div class="u-meta">מפגשים 6–13</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">6</div>
+        <div><h4 class="l-title">ה-AI כשותף לחשיבה</h4>
+        <p class="l-goal">להשתמש ב-AI כדי לחקור, ללמוד ולשפר רעיונות.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>"שאל את ה-AI" — חידון: כל קבוצה שואלת שאלות מסקרנות ובודקת תשובות. לומדים לבדוק אם תשובה נכונה.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>מחקר שוק לרעיון: מי המתחרים, מה גודל השוק, מה חסר. שימוש ב-AI לסיכום מידע וניתוח. בניית מסמך "הרעיון שלי".</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ChatGPT, Perplexity</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">7</div>
+        <div><h4 class="l-title">יצירת תוכן ומילים</h4>
+        <p class="l-goal">לכתוב סיפורים, שמות, סלוגנים וטקסטים שמוכרים.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>סדנת סיפורים: כל ילד יוצר סיפור הרפתקה עם ה-AI, כולל גיבור, מסע וסוף מפתיע. מקריאים בקול.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>מיתוג מילולי לפרויקט: שם מותג, סלוגן, תיאור מוצר, טקסט שיווקי. לומדים "קול מותג" (Tone of Voice).</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ChatGPT / Claude</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">8</div>
+        <div><h4 class="l-title">קול וקובץ שמע — AI ששומע ומדבר</h4>
+        <p class="l-goal">להכיר AI של קול: הקראה, מוזיקה, דיבוב.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>נותנים קול לדמות מהסיפור, יוצרים שיר נושא קצר לחוג. הרבה צחוקים והפתעות קוליות.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>הקלטת קריינות מקצועית לפרויקט, מוזיקת רקע, פודקאסט קצר. דיון על זכויות יוצרים וזיופי קול (Deepfake).</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ElevenLabs, Suno</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">9</div>
+        <div><h4 class="l-title">סטודיו תמונות 1 <span class="tag ext">מנחה חיצוני</span></h4>
+        <p class="l-goal">כל ילד מתחיל ליצור בעצמו ב-Midjourney.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>"חדר היצירה": יוצרים דמות גיבור/חיית מחמד דמיונית. לומדים לתאר צבע, רגש וסביבה במילים פשוטות.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>פרמטרים, יחסי תמונה, רפרנסים וסגנון. בונים "לוח השראה" (Moodboard) ויזואלי לפרויקט.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Midjourney · 🩷 מנחה חיצוני</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">10</div>
+        <div><h4 class="l-title">סטודיו תמונות 2 — עקביות דמות <span class="tag ext">מנחה חיצוני</span></h4>
+        <p class="l-goal">לשמור על אותה דמות לאורך כמה תמונות — בסיס לסיפור ויזואלי.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>יוצרים את הגיבור שלהם בכמה מצבים (שמח, קופץ, ישן) — מתחילים "קומיקס" קצר.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>טכניקות עקביות (Character Reference), בניית סצנות, תאורה וזווית מצלמה. הכנה ליצירת וידאו.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Midjourney · 🩷 מנחה חיצוני</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">11</div>
+        <div><h4 class="l-title">תמונות לחיים — אנימציה 1 <span class="tag ext">מנחה חיצוני</span></h4>
+        <p class="l-goal">להפוך תמונה סטטית לסרטון נע עם Kling.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>"הקסם הגדול": התמונה שיצרו זזה! הגיבור שלהם הולך, עף או רוקד. וואו מובטח.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>מ-Image-to-Video: שליטה בתנועה, מצלמה ומשך. לומדים לחשוב בשפה של "שוט" קולנועי.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Kling · 🩷 מנחה חיצוני</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">12</div>
+        <div><h4 class="l-title">אנימציה 2 — סצנה שלמה <span class="tag ext">מנחה חיצוני</span></h4>
+        <p class="l-goal">לחבר כמה סרטונים לסיפור ויזואלי קצר.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>מחברים 3–4 קליפים לסרטון קצר עם הגיבור שלהם + מוזיקה. הקרנת בכורה כיתתית.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>עריכת רצף, מעברים, סאונד וקצב. תכנון Storyboard לפני יצירה. בסיס לסרטון הפרסומת של הפרויקט.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Kling + CapCut · 🩷 מנחה חיצוני</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">13</div>
+        <div><h4 class="l-title">סיכום ביניים + תערוכת יצירות <span class="tag demo">חגיגי</span></h4>
+        <p class="l-goal">לעצור, להציג ולחגוג את מה שיצרנו עד כה.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>תערוכה קטנה: כל ילד מציג תמונה/סרטון אחד שהוא הכי גאה בו. מתרגלים לעמוד מול קהל.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>כל אחד מציג את לוח ההשראה והכיוון לפרויקט. משוב קבוצתי בונה. בחירת רעיון סופי לפרויקט הגמר.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> כל מה שנלמד</div>
+    </div>
+  </div>
+
+  <!-- יחידה 3 -->
+  <div class="unit">
+    <div class="unit-head">
+      <div><div class="u-num">יחידה 03</div><h3>💡 מרעיון למוצר — בונים באמת</h3></div>
+      <div class="u-meta">מפגשים 14–22</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">14</div>
+        <div><h4 class="l-title">מהרעיון לתוכנית</h4>
+        <p class="l-goal">להפוך חלום לתוכנית פעולה ברורה.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>"דף החלום": ציור/כתיבה של העסק או ההמצאה — מה זה עושה, למי זה עוזר, איך זה נראה.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>קנבס מודל עסקי פשוט (לקוח, בעיה, פתרון, ערך, הכנסה). הגדרת MVP — הגרסה הראשונה המינימלית.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ChatGPT · <b>בסיס:</b> הקורס המתקדם AI Lab</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">15</div>
+        <div><h4 class="l-title">בונים נוכחות דיגיטלית 1 <span class="tag project">פרויקט</span></h4>
+        <p class="l-goal">לבנות עמוד/אתר ראשון למוצר.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>בונים "כרטיס ביקור" דיגיטלי צבעוני לעסק עם תבנית פשוטה — שם, לוגו ותמונה.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>בניית דף נחיתה אמיתי עם כלי No-Code / Cursor. כותרת, הצעת ערך, קריאה לפעולה.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Canva / Lovable / Cursor</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">16</div>
+        <div><h4 class="l-title">בונים נוכחות דיגיטלית 2 <span class="tag project">פרויקט</span></h4>
+        <p class="l-goal">לשפר, לעצב ולהוסיף תוכן אמיתי.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>מוסיפים לכרטיס את התמונות והדמויות שיצרו ב-Midjourney. בוחרים צבעים שמתאימים לעסק.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>עיצוב, תמונות מהסטודיו, טקסטים שיווקיים, מובייל. חיבור טופס/כפתור פעולה.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Lovable / Cursor + Midjourney</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">17</div>
+        <div><h4 class="l-title">עוזר חכם משלי — בוט / סוכן</h4>
+        <p class="l-goal">לבנות עוזר AI שמשרת את העסק.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>בונים "חבר רובוט" שעונה על שאלות בנושא שהם אוהבים (חיות, חלל, ספורט) — GPT מותאם פשוט.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>בניית בוט שירות/יועץ לעסק (Custom GPT), הגדרת אישיות, ידע והנחיות. בדיקה מול "לקוחות".</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Custom GPTs</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">18</div>
+        <div><h4 class="l-title">לוגו ומיתוג ויזואלי <span class="tag ext">מנחה חיצוני</span></h4>
+        <p class="l-goal">לתת לעסק זהות חזותית שנשארת בזיכרון.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>מעצבים לוגו וצבעים לעסק שלהם. "חבילת מותג" קטנה: לוגו + דמות + צבע אהוב.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>לוגו, פלטת צבעים, גופנים ושפה ויזואלית עקבית. ערכת מותג מלאה לפרויקט.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Midjourney + Canva · 🩷 מנחה חיצוני</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">19</div>
+        <div><h4 class="l-title">שיווק ורשתות — להגיע לקהל</h4>
+        <p class="l-goal">איך מספרים לעולם על המוצר.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>יוצרים "פוסט פרסומת" אחד מגניב לעסק. לומדים מה מושך תשומת לב ומה לא.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>אסטרטגיית תוכן, קהל יעד, יצירת סדרת פוסטים עם AI, לוח תוכן שבועי. עקרונות פרסום אתי.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ChatGPT + Canva</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">20</div>
+        <div><h4 class="l-title">סרטון פרסומת לעסק <span class="tag ext">מנחה חיצוני</span></h4>
+        <p class="l-goal">להפיק טריילר/פרסומת קצרה למוצר.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>סרטון פרסומת חוויתי וקצר (15 שניות) לעסק שלהם — תמונה זזה + מוזיקה + שם.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>טריילר מקצועי: Storyboard → Midjourney → Kling → עריכה + קריינות + מוזיקה.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Midjourney + Kling + CapCut · 🩷 מנחה חיצוני</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">21</div>
+        <div><h4 class="l-title">כסף וערך — איך עסק מרוויח</h4>
+        <p class="l-goal">להבין תמחור, רווח וערך ללקוח.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>משחק "החנות שלי": כמה עולה? כמה הרווחתי? מבינים מחיר, עלות ורווח דרך משחק.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>מודלים עסקיים (חד-פעמי, מנוי, חינמי+פרימיום), תמחור, חישוב רווחיות בסיסי בעזרת AI.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ChatGPT · גיליון פשוט</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">22</div>
+        <div><h4 class="l-title">משוב ושיפור — מבחן מציאות</h4>
+        <p class="l-goal">להציג מוקדם, לקבל ביקורת ולשפר.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>מציגים את העסק לחברים, אוספים "כוכבי שיפור" — מה אהבו ומה אפשר לשפר.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>סבב משוב מובנה בין הקבוצות, שאלון "לקוחות", רשימת שיפורים לפי עדיפות לפני ספרינט הגמר.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> טופס משוב + דיון</div>
+    </div>
+  </div>
+
+  <!-- יחידה 4 -->
+  <div class="unit">
+    <div class="unit-head">
+      <div><div class="u-num">יחידה 04</div><h3>🏗️ ספרינט פרויקט הגמר</h3></div>
+      <div class="u-meta">מפגשים 23–31</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">23</div>
+        <div><h4 class="l-title">השקת הפרויקט הגדול <span class="tag project">פרויקט</span></h4>
+        <p class="l-goal">לבחור פרויקט גמר ולתכנן אותו מקצה לקצה.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>בוחרים בקבוצות קטנות "עסק חלומי" אחד. מציירים תוכנית עבודה צבעונית עם משימות.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>הגדרת פרויקט אישי/זוגי, יעדים, לו"ז ספרינט, חלוקת משימות. מסמך אפיון קצר.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ChatGPT + לוח משימות</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">24</div>
+        <div><h4 class="l-title">ספרינט — בונים את הליבה</h4>
+        <p class="l-goal">בניית החלק המרכזי של המוצר.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>עובדים על הכרטיס/אתר של העסק, מוסיפים תוכן ודמויות. ליווי צמוד ומשחקי.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>בניית המוצר (אתר/אפליקציה/בוט) עם Cursor/No-Code. פתרון תקלות בעזרת AI.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Cursor / Lovable / Custom GPT</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">25</div>
+        <div><h4 class="l-title">ספרינט — נכסים ויזואליים <span class="tag ext">מנחה חיצוני</span></h4>
+        <p class="l-goal">לייצר את כל התמונות והסרטונים לפרויקט.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>יוצרים את כל התמונות לעסק + סרטון קצר אחד. בוחרים את היפים ביותר.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>ערכת נכסים מלאה: תמונות מוצר, באנרים, וידאו. עקביות ויזואלית לכל החומרים.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Midjourney + Kling · 🩷 מנחה חיצוני</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">26</div>
+        <div><h4 class="l-title">ספרינט — תוכן ושיווק</h4>
+        <p class="l-goal">לכתוב את כל הטקסטים והפרסום.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>כותבים עם ה-AI את ה"כותרת" של העסק ומשפט פרסומת אחד קליט.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>טקסטים לאתר, פוסטים, תיאורי מוצר, מיילים. סדרת תוכן מוכנה להשקה.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> ChatGPT + Canva</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">27</div>
+        <div><h4 class="l-title">ספרינט — חיבור והרכבה</h4>
+        <p class="l-goal">לחבר את כל החלקים למוצר אחד שלם.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>מרכיבים הכל יחד: תמונות + טקסט + סרטון בכרטיס/דף אחד יפה.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>שילוב נכסים באתר/באפליקציה, בדיקות תקינות, חוויית משתמש מקצה לקצה.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> כל הכלים</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">28</div>
+        <div><h4 class="l-title">בדיקות וליטוש</h4>
+        <p class="l-goal">לתפוס באגים, לשפר ולהבריק.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>"ציד טעויות": בודקים אחד של השני ומתקנים. מוסיפים נגיעות אחרונות.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>QA, תיקון תקלות עם AI, אופטימיזציה, רספונסיביות. גרסה יציבה ומוכנה.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Cursor / ChatGPT לדיבאג</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">29</div>
+        <div><h4 class="l-title">בונים מצגת פיץ' (Pitch)</h4>
+        <p class="l-goal">לספר את הסיפור של הפרויקט בצורה משכנעת.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>3 שקפים פשוטים: מה זה / למי זה עוזר / למה זה מגניב. עם תמונות שלהם.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>מצגת פיץ' מקצועית: בעיה, פתרון, שוק, מוצר, מודל עסקי, הדגמה. נבנית עם AI.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> Gamma / Canva + ChatGPT</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">30</div>
+        <div><h4 class="l-title">אומנות ההצגה — לדבר מול קהל</h4>
+        <p class="l-goal">לתרגל ביטחון, קול ושפת גוף.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>משחקי ביטחון במה, "להציג בכיף", חזרה קצרה מול הקבוצה עם מחיאות כפיים.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>מבנה פיץ' של דקה, התמודדות עם שאלות קשות, תרגול וצילום עצמי לשיפור.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> תרגול כיתתי</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">31</div>
+        <div><h4 class="l-title">חזרה כללית (Dress Rehearsal)</h4>
+        <p class="l-goal">הרצה מלאה לפני יום השיא.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>כל קבוצה מציגה במלואה ומקבלת עידוד וטיפ אחד לשיפור.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>הרצה מתוזמנת מול "שופטים", משוב חד, תיקונים אחרונים בפרויקט ובמצגת.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> הכל מוכן להצגה</div>
+    </div>
+  </div>
+
+  <!-- יחידה 5 -->
+  <div class="unit">
+    <div class="unit-head">
+      <div><div class="u-num">יחידה 05</div><h3>🎉 שיא, חגיגה ומבט קדימה</h3></div>
+      <div class="u-meta">מפגשים 32–35</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">32</div>
+        <div><h4 class="l-title">Demo Day — יום השיא <span class="tag project">אירוע</span></h4>
+        <p class="l-goal">הצגת הפרויקטים מול הורים וקהל.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>"יריד העסקים הצעירים": כל ילד/קבוצה מציג עמדה. הורים מסתובבים ומתפעלים.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>פיץ' על במה מול הורים/אורחים, הדגמת מוצר חי, שאלות מהקהל. תעודות והוקרה.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> הצגה חיה · 🩷 אפשר לשלב את המנחה החיצוני</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">33</div>
+        <div><h4 class="l-title">AI ואני — שימוש אחראי ואתיקה</h4>
+        <p class="l-goal">להבין כוח ואחריות: מה מותר, מה לא, ואיך נשארים בטוחים.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>שיחה בגובה העיניים: אמת מול בדיה, פרטיות, מתי לבקש עזרה ממבוגר. משחק "אמת או AI".</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>דיפ-פייק, זכויות יוצרים, הטיות, פרטיות מידע, השפעת AI על תעסוקה ועתיד. דיון ערכי.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> דיון + דוגמאות</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">34</div>
+        <div><h4 class="l-title">מעבדת חופש — הפרויקט הבא שלי</h4>
+        <p class="l-goal">להשתמש בכל הכלים בחופשיות ליצירה אישית.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>"בא לי ליצור!" — כל ילד בוחר מה ליצור היום מכל מה שלמד. כיף טהור.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>Hackathon מיני: מאתגרים את עצמם ברעיון חדש ב-90 דקות. לבדם, מהתחלה לסוף.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> כל הארגז</div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-top"><div class="l-num">35</div>
+        <div><h4 class="l-title">סיכום שנה + מבט קדימה <span class="tag demo">חגיגי</span></h4>
+        <p class="l-goal">לחגוג את הדרך, לקבל תעודות ולתכנן את ההמשך.</p></div></div>
+      <div class="tracks">
+        <div class="track young"><h5>🟢 צעירים</h5><p>"מסע השנה" — מסתכלים על כל היצירות, מקבלים תעודת "יזם צעיר" וחוגגים.</p></div>
+        <div class="track old"><h5>🟠 בוגרים</h5><p>רפלקציה אישית, תיק עבודות (Portfolio) דיגיטלי, המלצות להמשך לימוד ופיתוח עצמאי.</p></div>
+      </div>
+      <div class="tools"><b>כלים:</b> תיק עבודות + תעודות</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== רעיונות נוספים ===== -->
+<section>
+  <h2 class="section-title">💡 רעיונות נוספים שכדאי לשקול</h2>
+  <p class="section-sub">תוספות אופציונליות שמעלות את הערך, החוויה והשיווק של החוג.</p>
+
+  <div class="idea"><h4>אורחים מפתיעים (Guest Sessions)</h4><p>אחת לחודש להביא יזם/ית אמיתי או יוצר AI שמספר על העבודה שלו — מחבר את הילדים לעולם האמיתי ומעורר השראה.</p></div>
+  <div class="idea"><h4>"אתגר השבוע" בבית</h4><p>משימת AI קטנה וכיפית בין מפגשים (לא שיעורי בית כבדים) — שומר על המומנטום ומשתף את ההורים בחוויה.</p></div>
+  <div class="idea"><h4>תיק עבודות דיגיטלי לכל ילד</h4><p>תיקייה/אתר אישי שאוסף את כל היצירות לאורך השנה — נכס גאווה לילד ולהורה, וכלי שיווק מצוין לחוג.</p></div>
+  <div class="idea"><h4>מערכת תגים והישגים (Gamification)</h4><p>"תג יוצר תמונות", "תג בנאי בוטים", "תג יזם" — מוטיבציה ותחושת התקדמות, במיוחד לצעירים.</p></div>
+  <div class="idea"><h4>תחרות פנימית ב-Demo Day</h4><p>שופטים (הורים/יזמים) בוחרים "פרויקט מבטיח", "הכי יצירתי", "הכי משפיע" — מוסיף ריגוש ויוקרה.</p></div>
+  <div class="idea"><h4>ערוץ הורים שקוף</h4><p>קבוצת וואטסאפ/מייל שבועי עם תקציר "מה עשינו ומה יצרנו" + תמונות — בונה אמון ומחזיר הרשמות לשנה הבאה.</p></div>
+  <div class="idea"><h4>גשר בין הקבוצות</h4><p>בוגרים (12–15) יכולים לחנוך פרויקטים של צעירים ב-Demo Day — מחזק מנהיגות אצל הגדולים והשראה אצל הקטנים.</p></div>
+  <div class="idea"><h4>מסלול המשך / שנה ב'</h4><p>לתכנן כבר עכשיו "רמה 2" — סוכני AI מתקדמים, אוטומציות ועסק אמיתי — כדי לשמר את הילדים שנה אחרי שנה.</p></div>
+</section>
+
+</div>
+
+<footer>
+  <p class="print-note">🖨️ לחיצה על <b>Ctrl/Cmd + P</b> תאפשר לשמור את התוכנית כ-PDF להדפסה או שליחה להורים.</p>
+  <p>תוכנית לימודים שנתית · חוג יזמות ובינה מלאכותית · נבנתה עבור <a href="https://ai-lab.co.il/">AI Lab</a></p>
+  <p style="opacity:.6;font-size:12px">בנוי על הקורס הבסיסי והמתקדם של AI Lab · 35 מפגשים · 2 קבוצות גיל</p>
+</footer>
+
+</body>
+</html>
